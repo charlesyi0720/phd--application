@@ -1,7 +1,7 @@
 \documentclass[11pt,a4paper]{article}
 
 % ---------- Statement of Purpose: master draft ----------
-% To build a school's version, change the \school line below (columbia, bu, georgetown, brown, uw)
+% To build a school's version, change the \school line below (columbia, cornell, bu, georgetown, uw, brown)
 % and recompile. \program and the final paragraph switch automatically.
 % Lines marked % CHECK need Charles to confirm before submission.
 
@@ -27,6 +27,7 @@
   \ifdefstring{\school}{georgetown}{Georgetown University}{}%
   \ifdefstring{\school}{brown}{Brown University}{}%
   \ifdefstring{\school}{uw}{University of Washington}{}%
+  \ifdefstring{\school}{cornell}{Cornell University}{}%
 }
 
 \newcommand{\fit}{%
@@ -43,7 +44,10 @@
     At Brown, Fabrizio Perri's research on how the distribution of income and wealth across households interacts with aggregate outcomes, and Alexandre Gaillard's work on the causes and consequences of inequality and taxation, speak directly to the longer-run question of how the gains from AI should be shared. Brown's strength in applied microeconomics would also support the empirical part of the agenda.%
   }{}%
   \ifdefstring{\school}{uw}{%
-    [UW PARAGRAPH: faculty still to be confirmed.]%
+    At the University of Washington, Stephen Turnovsky's work on growth, progressive taxation and the distribution of income and wealth speaks directly to the longer-run question of how redistribution should respond as AI's capability expands. The department's strong record of placing graduates in industry also fits the career I am aiming for.%
+  }{}%
+  \ifdefstring{\school}{cornell}{%
+    At Cornell, Philipp Kircher's research on job search and hiring, and his current work on how technological change shifts demand across occupations, is close to the hiring margin at the centre of my proposal, where weaker demand for junior workers shows up as fewer hires rather than lower pay. The depth of labour economics across the Department of Economics and the ILR School would support both the structural model and the empirical work.%
   }{}%
 }
 
