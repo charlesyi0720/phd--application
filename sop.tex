@@ -1,7 +1,8 @@
 \documentclass[11pt,a4paper]{article}
 
 % ---------- Statement of Purpose: master draft ----------
-% To build a school's version, change the \school line below (columbia, cornell, bu, georgetown, uw, brown)
+% To build a school's version, change the \school line below (general, columbia, cornell, bu, georgetown, uw, brown)
+% "general" drops the school name and the school-specific paragraph.
 % and recompile. \program and the final paragraph switch automatically.
 % Lines marked % CHECK need Charles to confirm before submission.
 
@@ -55,7 +56,7 @@
 
 \begin{center}
 {\large\textbf{Statement of Purpose}}\\[0.3em]
-Ruifeng (Charles) Yi \quad\textbar\quad PhD in Economics, \program
+Ruifeng (Charles) Yi \quad\textbar\quad PhD in Economics\ifdefstring{\school}{general}{}{, \program}
 \end{center}
 
 \heading{Research interests}
