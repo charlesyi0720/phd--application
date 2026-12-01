@@ -74,30 +74,38 @@
 \begin{document}
 
 % ---------------- Front matter (no page numbers) ----------------
-\pagenumbering{arabic}
+\pagenumbering{gobble}
 
 % Title page (Honours Information Guide 2026, p. 26): title towards the top, name below it,
 % subject, year and purpose of submission towards the bottom, all centred
-\begin{center}
-{\Large\bfseries Generative AI Exposure and Job Insecurity:\\ Australian Evidence after ChatGPT's Release\par}
-\vspace{0.8em}
-{\large Ruifeng (Charles) Yi\par}
-\vspace{0.3em}
-{Honours thesis, Department of Economics, University of Melbourne, October 2026\par}
-\end{center}
-\renewcommand{\thefootnote}{\fnsymbol{footnote}}
-\footnotetext[1]{This paper uses unit record data from the Household, Income and Labour Dynamics in Australia (HILDA) Survey, Restricted Release 24 \citep{HILDA2025}, conducted by the Australian Government Department of Social Services (DSS). The findings and views reported in this paper, however, are those of the author and should not be attributed to the Australian Government, DSS, or any of DSS' contractors or partners. DOI: 10.26193/GMYVPW. I thank my supervisor, Associate Professor Jan Kab\'{a}tek, for his guidance.}
-\renewcommand{\thefootnote}{\arabic{footnote}}
-\setcounter{footnote}{0}
+\begin{titlepage}
+\centering
+\vspace*{2.5cm}
+{\LARGE\bfseries Generative AI Exposure and Job Insecurity: Australian Evidence after ChatGPT's Release\par}
+\vspace{2cm}
+{\Large Ruifeng Yi\par}
+\vfill
+{\large ECON40018/ECON40019 Economics Research Essay\par}
+\vspace{1.5cm}
+{\large This essay is submitted in partial fulfilment of the requirements of the Bachelor of Commerce (Honours).\par}
+\vspace{0.5cm}
+{\large October 2026\par}
+\vspace{0.5cm}
+{\large Department of Economics\\University of Melbourne\par}
+\vspace*{1cm}
+\end{titlepage}
+
+% Abstract: separate page, double spaced, at most 200 words
 \begin{abstract}
-
+\begin{doublespace}
 \noindent Jobs and Skills Australia (JSA) reports that generative AI use in early-adopting Australian firms has been linked to lower demand for some roles. This paper turns from labour demand to workers' perceptions, asking whether job insecurity changed differently after ChatGPT's November 2022 release for workers in more AI-exposed occupations. Using the Household, Income and Labour Dynamics in Australia (HILDA) Survey, a nationally representative household panel, I link each worker's occupation to JSA exposure scores, which distinguish automation exposure (how far generative AI could perform an occupation's tasks independently) from augmentation exposure (how far it could enhance workers' performance of those tasks). Treating ChatGPT's release as a source of quasi-experimental variation, I estimate a two-way fixed effects model. After ChatGPT's release, job insecurity rose significantly more in occupations with higher augmentation exposure: a one-standard-deviation difference in this exposure is associated with a 0.63 percentage point larger change, 7.4 per cent of the 2022 mean. No comparable gradient is detectable for automation exposure. Event-study estimates cannot rule out a mild upward drift in the augmentation gradient before 2020. The gradient is larger in white-collar than in blue-collar occupations and does not differ significantly by education or gender.
-
+\end{doublespace}
 \vspace{1em}
 \noindent \textbf{Keywords:} Generative AI, Job Insecurity, Two-Way Fixed Effects, Labour Markets, Automation, Augmentation
 \end{abstract}
+\vfill
+\noindent Note: This paper uses unit record data from the Household, Income and Labour Dynamics in Australia (HILDA) Survey, Restricted Release 24 \citep{HILDA2025}, conducted by the Australian Government Department of Social Services (DSS). The findings and views reported in this paper, however, are those of the author and should not be attributed to the Australian Government, DSS, or any of DSS' contractors or partners. DOI: 10.26193/GMYVPW.
 \newpage
-
 
 % ---------------- Main text: page numbers start at 1 ----------------
 \pagenumbering{arabic}
