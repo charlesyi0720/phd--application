@@ -1,0 +1,721 @@
+% Writing sample built from the Honours thesis (original kept separately in the Honours Overleaf project).
+% Compile with pdfLaTeX + BibTeX. Figures in ws_figs/, bibliography in thesis_references.bib.
+\documentclass[12pt,a4paper]{article}
+
+% Essential packages
+\usepackage[section]{placeins}
+% Keep floats inside their own subsection as well
+\makeatletter
+\AtBeginDocument{%
+  \expandafter\renewcommand\expandafter\subsection\expandafter
+    {\expandafter\@fb@secFB\subsection}%
+}
+\makeatother
+% Let large tables sit at the top of a text page instead of taking a page of their own
+\renewcommand{\topfraction}{0.85}
+\renewcommand{\textfraction}{0.10}
+\renewcommand{\floatpagefraction}{0.85}
+\usepackage{threeparttable}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amsthm}
+\usepackage{newtxtext,newtxmath} % Times for both text and maths (newtxmath also provides the amssymb symbols)
+\usepackage{bbm}  % For proper indicator function symbol
+\usepackage{graphicx}
+\graphicspath{{ws_figs/}}
+\usepackage[margin=1in]{geometry}
+\usepackage{setspace}
+\usepackage{natbib}
+\setcitestyle{aysep={}} % Harvard in-text form: (Author 2020), no comma before the year
+
+% Define indicator function command
+\newcommand{\ind}{\mathbbm{1}}
+
+\usepackage{booktabs}
+\usepackage{dcolumn}  % decimal-aligned columns in the regression tables
+\newcolumntype{d}{D{.}{.}{1.2}}  % coefficients: a number like 1.63 is centred in the column
+\newcolumntype{e}{D{.}{.}{2.3}}  % standard errors: a number like (1.77) is centred in the column
+\usepackage{float}
+\usepackage{etoolbox}
+% Keep [H] tables and figures single-spaced, as setspace does for floating ones
+\AtBeginEnvironment{table}{\setstretch{1}}
+\AtBeginEnvironment{figure}{\setstretch{1}}
+\usepackage{caption}
+\usepackage{xurl}       % long URLs in the references may break at any character
+\usepackage[flushmargin]{footmisc}  % footnotes flush with the left margin, like the block paragraphs of the text
+\usepackage[hidelinks]{hyperref}
+\urlstyle{same}          % URLs in the text font, not typewriter
+\usepackage{xcolor}
+\usepackage{subcaption}
+\usepackage{longtable}
+\usepackage{array}
+\usepackage{threeparttable}
+
+% Define figurenotes environment (tablenotes comes from threeparttable)
+\newenvironment{figurenotes}
+  {\begin{minipage}{\textwidth}\vskip 4pt}
+  {\end{minipage}}
+
+% Line spacing
+\doublespacing
+
+% Paragraph formatting: no indentation, one blank line between paragraphs
+% (the parskip package keeps lists and the table of contents compact)
+\usepackage[skip=12pt plus 2pt minus 1pt, indent=0pt]{parskip}
+% Gap above and below [H] tables and figures (LaTeX default)
+\setlength{\intextsep}{12pt plus 2pt minus 2pt}
+
+% Caption settings
+\captionsetup{font=small,labelfont=bf}
+
+% Bibliography style
+\bibliographystyle{agsm} % Harvard (AGSM) style, as the Honours Information Guide requires
+
+\begin{document}
+
+% ---------------- Front matter (no page numbers) ----------------
+\pagenumbering{arabic}
+
+% Title page (Honours Information Guide 2026, p. 26): title towards the top, name below it,
+% subject, year and purpose of submission towards the bottom, all centred
+\begin{center}
+{\Large\bfseries Generative AI Exposure and Job Insecurity:\\ Australian Evidence after ChatGPT's Release\par}
+\vspace{0.8em}
+{\large Ruifeng (Charles) Yi\par}
+\vspace{0.3em}
+{Honours thesis, Department of Economics, University of Melbourne, October 2026\par}
+\end{center}
+\renewcommand{\thefootnote}{\fnsymbol{footnote}}
+\footnotetext[1]{This paper uses unit record data from the Household, Income and Labour Dynamics in Australia (HILDA) Survey, Restricted Release 24 \citep{HILDA2025}, conducted by the Australian Government Department of Social Services (DSS). The findings and views reported in this paper, however, are those of the author and should not be attributed to the Australian Government, DSS, or any of DSS' contractors or partners. DOI: 10.26193/GMYVPW. I thank my supervisor, Associate Professor Jan Kab\'{a}tek, for his guidance.}
+\renewcommand{\thefootnote}{\arabic{footnote}}
+\setcounter{footnote}{0}
+\begin{abstract}
+
+\noindent Jobs and Skills Australia (JSA) reports that generative AI use in early-adopting Australian firms has been linked to lower demand for some roles. This paper turns from labour demand to workers' perceptions, asking whether job insecurity changed differently after ChatGPT's November 2022 release for workers in more AI-exposed occupations. Using the Household, Income and Labour Dynamics in Australia (HILDA) Survey, a nationally representative household panel, I link each worker's occupation to JSA exposure scores, which distinguish automation exposure (how far generative AI could perform an occupation's tasks independently) from augmentation exposure (how far it could enhance workers' performance of those tasks). Treating ChatGPT's release as a source of quasi-experimental variation, I estimate a two-way fixed effects model. After ChatGPT's release, job insecurity rose significantly more in occupations with higher augmentation exposure: a one-standard-deviation difference in this exposure is associated with a 0.63 percentage point larger change, 7.4 per cent of the 2022 mean. No comparable gradient is detectable for automation exposure. Event-study estimates cannot rule out a mild upward drift in the augmentation gradient before 2020. The gradient is larger in white-collar than in blue-collar occupations and does not differ significantly by education or gender.
+
+\vspace{1em}
+\noindent \textbf{Keywords:} Generative AI, Job Insecurity, Two-Way Fixed Effects, Labour Markets, Automation, Augmentation
+\end{abstract}
+\newpage
+
+
+% ---------------- Main text: page numbers start at 1 ----------------
+\pagenumbering{arabic}
+
+\section{Introduction}
+
+Generative AI can speed up tasks such as drafting text and writing code, which feature in many occupations \citep{Eloundou2024}.\footnote{Following \citet{JSA2025}, generative AI refers to AI systems that use generative models to produce text, images, video or other data. Large language models (LLMs), which generate text and underlie tools such as ChatGPT, are one type of generative AI. Several studies cited here measure exposure to LLMs specifically.} Earlier technology waves mainly substituted for routine tasks that follow explicit rules \citep{Autor2003, Autor2013}, whereas exposure to large language models is greater in better-paid occupations and prevalent in occupations that involve generating written text or code \citep{Eloundou2024}. In Australia, Jobs and Skills Australia (JSA) reports that generative AI use in early-adopting firms has been linked to lower demand for some roles, although large-scale displacement has yet to emerge \citep{JSA2025}. Job insecurity, the subjectively perceived likelihood of involuntary job loss, can rise before any displacement is visible, and it is associated with lower job satisfaction and poorer mental health even when no job is lost \citep{Sverke2002}.
+
+The release of ChatGPT in November 2022 brought this technology to a mass audience, reportedly reaching 100 million active users within two months \citep{Felten2023, Hu2023}. This paper studies whether job insecurity changed differently after ChatGPT's release for Australian workers whose occupations differ in their exposure to generative AI.\footnote{ChatGPT's release marks the start of the generative AI period in this paper, because ChatGPT was the first mass-market generative AI product \citep{Bick2024}. The estimates therefore do not refer to ChatGPT alone.} Exposure to AI has two dimensions. Automation exposure measures the extent to which generative AI could perform an occupation's tasks independently, and augmentation exposure measures the extent to which it could enhance workers' performance of those tasks \citep{JSA2025}.
+
+I use data from the Household, Income and Labour Dynamics in Australia (HILDA) Survey, which is a nationally representative household panel study. Job insecurity is measured as each employed respondent's self-reported per cent chance of losing their job in the next 12 months. I link each worker's occupation to the JSA exposure scores. A two-way fixed effects model with individual and wave fixed effects then compares how job insecurity changed after the release of ChatGPT for workers in occupations with different levels of AI exposure. 
+
+I find that after ChatGPT's release, job insecurity rose more in occupations with higher augmentation exposure, a pattern I refer to as the augmentation gradient. A one-standard-deviation difference in augmentation exposure (0.093) is associated with a 0.63 percentage point larger change in job insecurity after ChatGPT's release, significant at the 5\% level and equal to 7.4 per cent of the mean in 2022. No comparable gradient is detectable for automation exposure: the automation estimate is small and statistically insignificant, although its 95\% confidence interval cannot rule out a moderate gradient. Among prime-age workers the augmentation estimate is slightly larger and significant at the 5\% level. In a balanced panel it is of similar size but imprecise. An event-study specification qualifies the baseline result: relative to 2022 alone, the change in the augmentation gradient after ChatGPT's release is positive but not statistically significant. The coefficients for 2015 to 2019 all lie below the 2022 level, although none is significant at the 5\% level. A mild upward drift before 2020 therefore cannot be ruled out. A placebo test that places a pseudo-release in 2018, before the pandemic years, finds no differential change, so the gradient is unlikely to reflect a steady trend over the late 2010s.
+
+By occupation, the augmentation estimates are positive in all four white-collar groups, largest for managers (significant at the 5\% level) and clerical workers (10\% level), whereas for all four blue-collar groups they are negative and statistically insignificant. The white-collar average exceeds the blue-collar average at the 5\% level. The augmentation coefficients are positive in every education group and for both male and female workers. They are significant for the low (1\% level) and medium (10\% level) education groups and for female (5\% level) and male (10\% level) workers. The differences between these groups are not statistically significant.
+
+Section~\ref{sec:lit} sets out the gaps in existing research that this paper addresses. Section~\ref{sec:data} describes the HILDA sample, the JSA exposure scores and descriptive statistics, and Section~\ref{sec:strategy} sets out the two-way fixed effects, event-study and heterogeneity specifications, their identifying assumptions and the main threats to identification. Section~\ref{sec:results} presents the baseline and event-study estimates, heterogeneity by occupation type, education and gender, and robustness checks. Section~\ref{sec:limits} discusses limitations and further work, and Section~\ref{sec:conclusion} concludes.
+
+\section{Related Literature and Contribution}\label{sec:lit}
+
+This paper addresses three gaps in existing research. First, studies of generative AI examine outcomes such as labour demand, wages, employment and productivity \citep{NoyZhang2023, Restrepo2023, Teutloff2025, DellAcqua2023} rather than how workers perceive their own prospects. Because job insecurity is a perception rather than an event \citep{Sverke2002}, it can register a threat before any job is lost. Second, the evidence on generative AI and perceived job insecurity comes from short-run experiments \citep{Walczok2026}. \citet{Giuntella2025} use German panel data from 2000 to 2020 and find no significant change in the wellbeing of workers in AI-exposed occupations or in their worries about job security, but their period ends before generative AI became widely available. Third, most exposure measures combine automation and augmentation in a single index \citep{Felten2023Language, Eloundou2024}, so studies that use them cannot separate workers' responses to the two.
+
+This paper builds on the task-based framework of technological change \citep{Autor2003, Autor2013} and on the exposure measures and early evidence that generative AI already affects work. Its contribution is narrower: panel evidence on how Australian workers' job insecurity changed with their occupation's exposure to generative AI after it became widely available, with exposure to automation and to augmentation measured separately.
+
+\section{Data}\label{sec:data}
+
+\subsection{Data Sources}
+
+\subsubsection{HILDA Survey}\label{sec:hilda}
+
+The data come from the HILDA Survey, a nationally representative household panel that has interviewed the same individuals every year since 2001 \citep{Summerfield2025}. This paper uses Restricted Release 24 \citep{HILDA2025}, which codes each worker's occupation at the four-digit ANZSCO level, whereas the general release aggregates it to two digits \citep{Summerfield2025}. The JSA exposure scores are defined for four-digit occupations, so every worker can be matched to a score. The analysis uses Waves 15 to 24, which cover 2015 to 2024. The window includes the pandemic years, Waves 20 and 21. Job insecurity was elevated during the pandemic downturn \citep{Penrose2021}, and including these waves allows changes in job insecurity during the pandemic to be separated from those after the release of ChatGPT. The window also covers five years before the pandemic, Waves 15 to 19, in which trends in job insecurity before ChatGPT's release can be compared across occupations.
+
+HILDA suits this paper because it interviews the same workers over time, which lets each worker's AI exposure be measured before ChatGPT arrived. Each worker's exposure is the score of the occupation they held in Wave 22, and it is held fixed in every wave. Wave 22 is the last wave before ChatGPT's release. Each wave's fieldwork runs from late July or early August to the following February or March. Wave 22 interviews began on 26 July 2022, and 90.3 per cent were completed by the end of October 2022, a month before ChatGPT was released \citep{Summerfield2025}.
+
+After ChatGPT's release, some workers may have moved between occupations in response to it. In a repeated cross-section, the occupations observed after 2022 would already reflect that sorting, and comparing them with earlier cohorts would mix the change in job insecurity with the change in who holds each job. Following the same individuals allows exposure to be fixed at the Wave 22 occupation, so later moves cannot alter it. Measuring exposure from the composition of employment before a shock is the standard way of avoiding this problem in studies of other labour market shocks, such as computerisation and industrial robots \citep{Autor2013, Acemoglu2020}. Recent work on AI and worker wellbeing also uses it \citep{Giuntella2025}.
+
+The starting panel contains 92,250 person-wave observations from 17,669 individuals: every interview in Waves 15 to 24 in which the respondent was employed, in any of the eight ANZSCO major groups, and answered the job insecurity question. Because exposure is fixed at the Wave 22 occupation, the analysis sample keeps individuals who are in this panel in Wave 22 and whose Wave 22 occupation can be matched to a JSA exposure score. This excludes 533 Wave 22 workers whose occupation has no JSA score. Of these, 516 are coded only at a broader ``not further defined'' level without a four-digit unit group, 14 are Other Sales Support Workers (ANZSCO 6399), for which JSA publishes no score, and 3 have no occupation code. The analysis sample contains 63,921 observations from 8,452 individuals aged 15 to 82. The same sample is used for the descriptive statistics and all subsequent analysis.
+
+Job insecurity is measured by the HILDA variable \texttt{jbmploj}. Every employed respondent is asked: ``What do you think is the per cent chance that you will lose your job during the next 12 months? (That is, get retrenched or fired or not have your contract renewed.)'' \citep[Question C26]{MI2024CPQ}. Answers are whole numbers from 0 to 100, and higher values indicate greater job insecurity. \citet{Penrose2021} use the same question as a measure of workers' subjective probability of job loss and find that it predicts actual job loss in the following year beyond observed worker characteristics, although workers tend to overestimate the probability.
+
+The question is asked only of people who are employed, and the sample contains only employed workers. This conditioning could bias the estimates if generative AI caused workers in highly exposed occupations to lose their jobs: those workers would leave the sample and their job insecurity would no longer be observed. The available evidence suggests that such job losses were limited over the sample period. JSA reports that large-scale job displacement from generative AI has yet to emerge in Australia \citep{JSA2025}. In US payroll data, the relative decline in employment of young workers in AI-exposed occupations has come mainly through reduced hiring rather than separations \citep{Brynjolfsson2026}, which would not remove workers already employed in 2022 from the sample. The estimates describe workers who remained employed after ChatGPT's release.
+
+HILDA also provides the control variable and the variables used in the heterogeneity analysis. All regression models control for age. Age is HILDA's \texttt{hgage}, the respondent's age at their last birthday on 30 June before each wave's fieldwork \citep{Summerfield2025}, so it rises by exactly one year between consecutive waves. The heterogeneity analysis distinguishes workers along three dimensions measured in Wave 22. Occupation type follows the Australian Bureau of Statistics (ABS), which classifies five major groups as white-collar (Managers; Professionals; Community and Personal Service Workers; Clerical and Administrative Workers; Sales Workers) and three as blue-collar (Technicians and Trades Workers; Machinery Operators and Drivers; Labourers) \citep{ABS2011}. I depart from this classification for one group, Community and Personal Service Workers (major group 4). The ABS describes their tasks as including caring for aged, disabled and hospitalised people, serving food and drinks, patrolling and guarding properties, and leading fitness and sports activities \citep{ABS2022}. Most workers in this group are carers and aides, hospitality workers, protective service workers, or sports and personal service workers (Appendix Table~\ref{tab:anzsco2}). Like the three blue-collar groups, these workers mainly perform manual tasks: they correspond to what \citet{Autor2013} call service occupations, which involve assisting or caring for others and rely heavily on manual tasks such as physical dexterity and flexible interpersonal communication. Their exposure is consistent with this. Average automation and augmentation exposure in the group are 0.28 and 0.57, close to those of the three blue-collar groups (0.19 to 0.27 and 0.46 to 0.61) and below those of the other four white-collar groups (0.40 to 0.61 and 0.65 to 0.71; Appendix Table~\ref{tab:anzsco1}). JSA likewise finds that tasks requiring physical action have low exposure \citep{JSA2025}. I therefore classify them as blue-collar, so that the white-collar groups are major groups 1, 2, 5 and 6 and the blue-collar groups are 3, 4, 7 and 8. Education is based on HILDA's \texttt{edhigh1} and has three levels: a bachelor's degree or higher; a vocational qualification (Certificate III or IV, Diploma or Advanced Diploma); and Year 12 or below with no qualification at Certificate III level or above. Gender is recorded as male or female.
+
+\subsubsection{Generative AI Exposure Measurement}
+
+Occupational AI exposure comes from the Generative AI Capacity Study of Jobs and Skills Australia \citep{JSA2025}. JSA lists the tasks that make up each four-digit ANZSCO occupation and scores every task twice on a 0 to 1 scale. The automation score measures how far generative AI could perform the task without a worker. The augmentation score measures how far it could help a worker perform the task better or faster. The occupation's score on each dimension is the average across its tasks. An automation score of 1 would therefore mean that generative AI could carry out every task in the occupation, and a score of 0 that it could carry out none. In practice no occupation comes close to either end: in the analysis sample automation scores range from 0.10 to 0.81 and augmentation scores from 0.31 to 0.79. 
+
+\subsection{Descriptive Statistics}
+
+\FloatBarrier
+\subsubsection{Sample Characteristics}
+
+Table~\ref{tab:sumstats} summarises the 8,452 workers in Wave 22. The average worker is 39.00 years old, with a standard deviation of 14.27 years, and ages range from 15 to 82. Female workers make up 52.3 per cent of the sample (4,422) and male workers 47.7 per cent (4,030). Education is spread almost evenly across the three levels: 35.2 per cent of workers (2,978) hold a bachelor's degree or higher, 32.6 per cent (2,754) a certificate or diploma, and 32.2 per cent (2,718) have Year 12 or below. The education of two workers cannot be determined. White-collar occupations account for 60.3 per cent of the sample (5,100 workers) and blue-collar occupations for 39.7 per cent (3,352).
+
+\begin{table}[H]
+\centering
+\caption{Summary Statistics, Wave 22}
+\label{tab:sumstats}
+\begin{threeparttable}
+\small
+\begin{tabular}{lcccc}
+\toprule
+Variable & N & Mean & SD & [Min, Max] \\
+\midrule
+\multicolumn{5}{l}{\textit{Outcome Variable}} \\
+\quad Job Insecurity (0--100) & 8,452 & 8.49 & 16.61 & [0, 100] \\
+\addlinespace
+\multicolumn{5}{l}{\textit{Generative AI Exposure}} \\
+\quad Automation Score (0--1) & 8,452 & 0.37 & 0.15 & [0.10, 0.81] \\
+\quad Augmentation Score (0--1) & 8,452 & 0.63 & 0.09 & [0.31, 0.79] \\
+\addlinespace
+\multicolumn{5}{l}{\textit{Control Variables}} \\
+\quad Age & 8,452 & 39.00 & 14.27 & [15, 82] \\
+\addlinespace
+\multicolumn{5}{l}{\textit{Gender}} \\
+\quad Male & 4,030 & 0.48 & --- & --- \\
+\quad Female & 4,422 & 0.52 & --- & --- \\
+\addlinespace
+\multicolumn{5}{l}{\textit{Education}} \\
+\quad Low (Year 12 or below) & 2,718 & 0.32 & --- & --- \\
+\quad Medium (Certificate/Diploma) & 2,754 & 0.33 & --- & --- \\
+\quad High (Bachelor+) & 2,978 & 0.35 & --- & --- \\
+\addlinespace
+\multicolumn{5}{l}{\textit{Occupation Type}} \\
+\quad White-collar & 5,100 & 0.60 & --- & --- \\
+\quad Blue-collar & 3,352 & 0.40 & --- & --- \\
+\bottomrule
+\end{tabular}
+\end{threeparttable}
+
+\vspace{0.5cm}
+\begin{minipage}{0.9\textwidth}
+  \footnotesize
+  \textit{Notes:} HILDA Wave 22 (2022) analysis sample, the last wave before the public release of ChatGPT on 30 November 2022. Automation and augmentation scores are occupation-level exposure measures from \citet{JSA2025}. Education groups follow HILDA's \texttt{edhigh1}: Low is Year 12 or below, Medium is a Certificate III or IV, Diploma or Advanced Diploma, and High is a bachelor's degree or higher; two respondents with undetermined education are omitted from these rows. White-collar occupations are ANZSCO major groups 1, 2, 5 and 6; blue-collar occupations are groups 3, 4, 7 and 8. For categorical variables, N is the count and Mean is the proportion.
+\end{minipage}
+\end{table}
+
+\subsubsection{Generative AI Exposure}
+
+Mean automation exposure is 0.37 (standard deviation 0.15) and mean augmentation exposure is 0.63 (standard deviation 0.09). The two scores are related but not identical. Across workers in Wave 22 their correlation is 0.72, and Figure~\ref{fig:exposure_dist} shows that occupations with high automation exposure tend to have high augmentation exposure as well. Table~\ref{tab:repocc} gives four examples. Aged and disabled carers score low on both dimensions. Accounting clerks score high on both, in line with JSA's finding that many clerical tasks could be undertaken in large part by generative AI \citep{JSA2025}. General practitioners combine low automation with relatively high augmentation. Graphic and web designers sit at the other end, with automation exposure above the 75th percentile and augmentation exposure close to the median. Appendix Table~\ref{tab:anzsco2} reports average exposure for each two-digit occupation group.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{fig_exposure_distribution.pdf}
+\caption{Distribution of Generative AI Exposure Scores, Wave 22}
+\label{fig:exposure_dist}
+\begin{figurenotes}
+\footnotesize
+\textit{Notes:} Left and centre: share of Wave 22 workers at each level of automation and augmentation exposure. Right: one point per four-digit ANZSCO occupation, with the size of the point proportional to the number of Wave 22 workers in that occupation. Exposure scores from \citet{JSA2025}. Sample: 8,452 workers, HILDA Wave 22.
+\end{figurenotes}
+\end{figure}
+
+\begin{table}[H]
+\centering
+\caption{Exposure Scores for Four Representative Occupations}
+\label{tab:repocc}
+\small
+\begin{tabular}{l>{\raggedright\arraybackslash}p{5.2cm}ccc}
+\toprule
+ANZSCO & Occupation & Workers & Automation & Augmentation \\
+\midrule
+4231 & Aged and Disabled Carers & 171 & 0.21 & 0.47 \\
+2531 & General Practitioners and Resident Medical Officers & 30 & 0.34 & 0.70 \\
+2324 & Graphic and Web Designers, and Illustrators & 20 & 0.49 & 0.64 \\
+5511 & Accounting Clerks & 80 & 0.71 & 0.74 \\
+\bottomrule
+\end{tabular}
+
+\vspace{0.5cm}
+\begin{minipage}{0.9\textwidth}
+  \footnotesize
+  \textit{Notes:} Occupation-level automation and augmentation exposure scores from \citet{JSA2025}; Workers is the number in the HILDA Wave 22 analysis sample. In that sample the 25th and 75th percentiles are 0.26 and 0.47 for automation and 0.59 and 0.70 for augmentation. Because the two scores are positively correlated (0.72), occupations with high exposure on one dimension and low exposure on the other are rare.
+\end{minipage}
+\end{table}
+
+\subsubsection{Job Insecurity}
+
+In Wave 22, mean job insecurity is 8.49 with a standard deviation of 16.61, so most workers regard job loss as unlikely. Figure~\ref{fig:jbmploj_hist} shows the distribution of \texttt{jbmploj}. Half of all observations (51.4 per cent) report no chance of losing their job, and the remaining answers cluster at round numbers such as 5, 10, 20 and 50, consistent with the rounding that \citet{Penrose2021} document for this question.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.75\textwidth]{fig_jbmploj_histogram.pdf}
+\caption{Distribution of Job Insecurity, 2015--2024}
+\label{fig:jbmploj_hist}
+\begin{figurenotes}
+\footnotesize
+\textit{Notes:} Share of observations at each value of \texttt{jbmploj}, the self-reported per cent chance of losing one's job in the next 12 months. Sample: 63,921 observations from 8,452 individuals, HILDA Waves 15--24.
+\end{figurenotes}
+\end{figure}
+
+Figure~\ref{fig:mean_trend} shows mean job insecurity in each wave. From 2015 to 2019 it moved between 9.93 and 11.42, with a slight downward drift. It rose sharply to 12.50 in 2020, the first pandemic year, and fell back to 9.90 in 2021. The lowest value was in Wave 22, just before ChatGPT was released. The mean rose to 8.69 in 2023 and 9.33 in 2024. This aggregate series is descriptive only. It combines any AI-related change with every other economy-wide shock. The analysis that follows asks a narrower question: whether job insecurity rose more in occupations with higher AI exposure.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.85\textwidth]{fig0_mean_job_insecurity_trend.pdf}
+\caption{Mean Job Insecurity, 2015--2024}
+\label{fig:mean_trend}
+\begin{figurenotes}
+\footnotesize
+\textit{Notes:} Mean of \texttt{jbmploj}, the self-reported per cent chance of losing one's job in the next 12 months (0--100; higher values indicate greater job insecurity), with 95\% confidence intervals. Sample: 63,921 observations from 8,452 employed workers who are observed in Wave 22 in an occupation with a JSA exposure score, HILDA Waves 15--24. The vertical line marks the release of ChatGPT on 30 November 2022, after most Wave 22 interviews had been completed.
+\end{figurenotes}
+\end{figure}
+
+\section{Empirical Strategy}\label{sec:strategy}
+
+\subsection{Two-Way Fixed Effects Model}
+
+The research question is whether job insecurity changed more after ChatGPT's release for workers in more exposed occupations. The answer rests on two sources of variation. The first is timing: ChatGPT's release divides the panel into a period before and a period after the arrival of generative AI. The second is exposure: occupations differ in how much generative AI could affect their tasks, so the same shock may have changed job insecurity by different amounts. Every worker experienced the shock, though not to the same degree or in the same way. The comparison can therefore show whether job insecurity rose more in more exposed occupations than in less exposed ones. The design resembles a difference-in-differences model with a continuous dose along two dimensions. But the treatment is the shock itself, and exposure only determines how strongly each worker might be affected.
+
+The release of ChatGPT on 30 November 2022 gives a sharp date for the arrival of generative AI. It came after almost all Wave 22 interviews (Section~\ref{sec:data}) and before Wave 23 fieldwork began. Waves 23 and 24 therefore form the period after ChatGPT's release. This period covers more than ChatGPT itself. Interviews in these waves took place between July 2023 and March 2025 \citep{Summerfield2025}, after the release of GPT-4 in March 2023. Wave 24 also came after the release of later models such as GPT-4o and Claude 3.5 in mid-2024. The estimates thus describe changes during the wave of generative AI that began with ChatGPT's release, not the response to a single product.
+
+I estimate the following two-way fixed effects specification:
+
+\begin{equation}\label{eq:baseline}
+\begin{split}
+\text{JobInsecurity}_{it} ={} & \alpha_i + \lambda_t + \beta(\text{Automation}_{i22} \times \text{Post}_t) + \gamma(\text{Augmentation}_{i22} \times \text{Post}_t) \\
+& + \delta(\text{Automation}_{i22} \times \text{COVID}_t) + \theta(\text{Augmentation}_{i22} \times \text{COVID}_t) \\
+& + \varphi \text{Age}_{it} + \psi \text{Age}^2_{it} + \varepsilon_{it}
+\end{split}
+\end{equation}
+
+\noindent where $\alpha_i$ are individual fixed effects, which absorb time-invariant worker characteristics such as innate ability and risk preferences, and $\lambda_t$ are wave fixed effects, which capture aggregate trends in job insecurity across all workers. $\text{Automation}_{i22}$ and $\text{Augmentation}_{i22}$ are worker $i$'s occupation-level AI exposure scores, measured at their Wave 22 occupation and held fixed in every wave for the reasons given in Section~\ref{sec:data}. $\text{Post}_t$ equals one for Waves 23 and 24, the two waves whose interviews took place after ChatGPT's release, and $\text{COVID}_t$ equals one for Waves 20 and 21, the pandemic years, during which job insecurity may have moved differently across occupations for reasons unrelated to AI. Standard errors are clustered at the individual level to account for serial correlation.
+
+AI exposure is defined at the occupation level: the subscript $i22$ denotes the exposure score of worker $i$'s four-digit ANZSCO occupation in Wave 22, meaning all workers within the same occupation share the same exposure scores. The identification therefore relies on cross-occupation differences in how job insecurity changed after ChatGPT's release, rather than on individual-level variation within occupations.
+
+The coefficient $\beta$ measures how much more job insecurity changed after ChatGPT's release for a worker whose occupation's automation score is one unit higher, holding augmentation exposure constant. The coefficient $\gamma$ has the same interpretation for augmentation exposure, holding automation exposure constant. Both changes are measured relative to the waves before the release of ChatGPT outside the pandemic years (Waves 15 to 19 and 22). I refer to $\beta$ and $\gamma$ as the automation and augmentation gradients, since they measure how the change in job insecurity after ChatGPT's release varies with exposure. For automation, a one-unit difference would separate an occupation in which generative AI could perform none of the tasks from one in which it could perform all of them. For augmentation, it would separate an occupation in which generative AI could assist with none of the tasks from one in which it could assist with all of them. Both comparisons lie far outside the observed ranges, which run from 0.10 to 0.81 for automation and from 0.31 to 0.79 for augmentation. Because only two waves follow the release of ChatGPT, the Post indicator pools them, so $\beta$ and $\gamma$ describe the average differential change over 2023 and 2024.
+
+I control for age because job insecurity may vary over the working life, and the age composition of workers may differ between more and less exposed occupations. Because HILDA records age at 30 June before each wave, every worker's age rises by exactly one year between consecutive waves, so the linear term $\text{Age}_{it}$ is absorbed by the individual and wave fixed effects. The quadratic term $\text{Age}^2_{it}$ remains identified, because it allows the change in job insecurity from one wave to the next to differ between younger and older workers. Without it, a difference in age composition between more and less exposed occupations could be mistaken for a differential change in job insecurity after ChatGPT's release.
+
+\subsection{Dynamic Event-Study Specification}
+
+Equation~\eqref{eq:baseline} summarises the change after ChatGPT's release in a single coefficient for each exposure dimension. It does not show whether the exposure gradient in job insecurity was already changing before the release of ChatGPT. If it was, the before--after comparison would be misleading. To check this, I replace the COVID indicator with a separate interaction for every wave before ChatGPT's release, keeping a single interaction for the two waves after it:
+
+\begin{equation}\label{eq:eventstudy}
+\begin{split}
+\text{JobInsecurity}_{it} ={} & \alpha_i + \lambda_t + \sum_{k=15}^{21} \beta_k(\text{Automation}_{i22} \times \ind[\text{Wave}=k]) \\
+& + \sum_{k=15}^{21} \gamma_k(\text{Augmentation}_{i22} \times \ind[\text{Wave}=k]) \\
+& + \beta_{\text{post}}(\text{Automation}_{i22} \times \text{Post}_t) + \gamma_{\text{post}}(\text{Augmentation}_{i22} \times \text{Post}_t) \\
+& + \varphi \text{Age}_{it} + \psi \text{Age}^2_{it} + \varepsilon_{it}
+\end{split}
+\end{equation}
+
+\noindent where $k$ indexes the waves before ChatGPT's release, Wave 22 (2022) is the omitted reference wave, and $\text{Post}_t$ equals one for Waves 23 and 24. Exposure is again measured at each worker's Wave 22 occupation. The coefficients for Waves 15 to 19 show whether the exposure gradient was changing before the pandemic and ChatGPT's release. If job insecurity in more and less exposed occupations followed similar trends before the release of ChatGPT, these coefficients should be close to zero. The coefficients for Waves 20 and 21 show whether the gradient moved during the pandemic, a movement that Equation~\eqref{eq:baseline} absorbs through the COVID terms. The coefficients $\beta_{\text{post}}$ and $\gamma_{\text{post}}$ show the difference after ChatGPT's release relative to 2022 alone. The main estimates come from Equation~\eqref{eq:baseline}, and this specification serves only to check the pattern before the release of ChatGPT.
+
+\subsection{Heterogeneity Analysis Model}
+
+The baseline model estimates one gradient for all workers. Existing research suggests that exposure differs by occupation, education and gender \citep{Felten2023, Brussevich2019}, so the change in job insecurity associated with a given level of exposure may also differ across these groups. I therefore allow the gradients to differ across groups $g$:
+
+\begin{equation}\label{eq:heterogeneity}
+\begin{split}
+\text{JobInsecurity}_{it} ={} & \alpha_i + \lambda_t \\
+& + \sum_g \beta_g(\text{Automation}_{i22} \times \text{Post}_t \times \ind[\text{Group}_i = g]) \\
+& + \sum_g \gamma_g(\text{Augmentation}_{i22} \times \text{Post}_t \times \ind[\text{Group}_i = g]) \\
+& + \sum_g \delta_g(\text{Automation}_{i22} \times \text{COVID}_t \times \ind[\text{Group}_i = g]) \\
+& + \sum_g \theta_g(\text{Augmentation}_{i22} \times \text{COVID}_t \times \ind[\text{Group}_i = g]) \\
+& + \varphi \text{Age}_{it} + \psi \text{Age}^2_{it} + \varepsilon_{it}
+\end{split}
+\end{equation}
+
+\noindent where $\ind[\text{Group}_i = g]$ equals one if worker $i$ belongs to group $g$. Group membership is measured in Wave 22 and held fixed, like exposure. Every group has its own interaction terms and none is omitted. The coefficient $\gamma_g$ is therefore the augmentation gradient for group $g$ itself, not its difference from a reference group, and $\beta_g$ is the corresponding automation gradient. Education has the three levels defined in Section~\ref{sec:data}, and gender is male or female. For these two dimensions, all groups enter a single regression on the full sample. For occupation, the groups are the eight ANZSCO major groups. I estimate one regression for the four white-collar groups (Managers; Professionals; Clerical and Administrative Workers; Sales Workers) and another for the four blue-collar groups (Technicians and Trades Workers; Community and Personal Service Workers; Machinery Operators and Drivers; Labourers). Estimating the two sets separately gives white-collar and blue-collar workers their own wave fixed effects. This matters because broad occupation groups faced different common shocks during the sample period. In Australia's COVID-19 downturn, community and personal service workers, salespersons and labourers accounted for a disproportionate share of the fall in hours worked, whereas professionals were the least affected \citep{Borland2026}.
+
+\subsection{Identifying Assumptions}
+
+Interpreting $\beta$ and $\gamma$ as the differential response to ChatGPT's release requires three assumptions: parallel trends, no anticipation and timing that is unrelated to Australian labour market conditions.
+
+\subsubsection{Conditional Parallel Trends}
+
+Conditional on individual fixed effects, wave fixed effects and age controls, workers in occupations with different AI exposure levels would have followed parallel trends in job insecurity outside the pandemic years in the absence of generative AI. Formally, for worker $i$:
+\begin{equation*}
+\begin{split}
+& E[\text{JobInsecurity}_{it}(0) \mid \text{Automation}_{i22}, \text{Augmentation}_{i22}, \text{Age}_{it}] \\
+& \qquad = \alpha_i + \lambda_t + \delta(\text{Automation}_{i22} \times \text{COVID}_t) + \theta(\text{Augmentation}_{i22} \times \text{COVID}_t) \\
+& \qquad \quad + \varphi \text{Age}_{it} + \psi \text{Age}^2_{it}
+\end{split}
+\end{equation*}
+where $\text{JobInsecurity}_{it}(0)$ denotes the counterfactual job insecurity in the absence of generative AI, and the subscript $i22$ refers to the occupation-level AI exposure of worker $i$'s Wave 22 occupation.
+
+The assumption does not require that job insecurity be equal across occupations: differences in levels are absorbed by the individual fixed effects. It requires that, without the arrival of generative AI, job insecurity of workers in more and less exposed occupations would have changed by similar amounts after 2022. The assumption could fail in two ways. First, the exposure gradient may already have been changing before 2022, so that the comparison picks up a continuing trend. The event-study specification and a placebo test examine this (Sections~\ref{sec:baseline} and \ref{sec:robustness}), and the event study may point to a mild upward drift in the augmentation gradient before 2020. Second, another shock in 2023 or 2024 may have affected highly exposed occupations differently, such as a downturn concentrated in white-collar work. Neither check can rule out such a shock, so the estimates describe the differential change in job insecurity after ChatGPT's release, which would also include the consequences of any such shock.
+
+\subsubsection{No Anticipation}
+
+Workers did not change their job insecurity in Wave 22 in anticipation of ChatGPT. OpenAI released ChatGPT with no fanfare as a research preview, and even inside the company few expected it to become widely used \citep{Heaven2023}. Most Wave 22 interviews also preceded ChatGPT's release (Section~\ref{sec:data}).
+
+\subsubsection{Exogenous Timing}
+
+The timing of ChatGPT's release is exogenous to Australian labour market conditions. ChatGPT was released by OpenAI, a US company \citep{Heaven2023}, and nothing suggests that ChatGPT's release date responded to Australian labour market conditions or to occupation-specific trends in Australian job insecurity. Wave fixed effects $\lambda_t$ absorb any aggregate shocks coinciding with ChatGPT's release, so that identification relies on the interaction between exposure and timing rather than the timing alone.
+
+\subsection{Threats to Identification and Mitigation Strategies}\label{sec:threats}
+
+Two threats to identification remain.
+
+\subsubsection{Endogenous Occupational Switching}
+
+Workers may have moved between occupations in response to ChatGPT, for example from high-exposure to low-exposure jobs. If exposure were measured from each worker's current occupation, it would then be partly an outcome of the release of ChatGPT, and the estimates would mix the change in job insecurity with changes in who holds each occupation. Fixing exposure at each worker's Wave 22 occupation, as described in Section~\ref{sec:data}, rules this out, because later moves cannot change a worker's exposure.
+
+\subsubsection{COVID-19 Confounding}
+
+The pandemic affected occupations very differently. In Australia's early COVID-19 downturn, jobs that could be done from home were hardly affected, whereas jobs with little scope for working from home lost the most employment \citep{Borland2026}. If such differences were related to AI exposure, job insecurity in more and less exposed occupations might have moved differently in 2020 and 2021. Without the exposure $\times$ COVID terms in Equation~\eqref{eq:baseline}, these pandemic-era differences would enter the comparison between the periods before and after ChatGPT's release. With them, $\beta$ and $\gamma$ compare the waves after ChatGPT's release only with Waves 15 to 19 and 22.
+
+\section{Results}\label{sec:results}
+
+\subsection{Baseline Results}\label{sec:baseline}
+
+Table~\ref{tab:baseline} reports all estimated coefficients of Equation~\eqref{eq:baseline} other than the individual fixed effects. After ChatGPT's release, job insecurity rose more in occupations with higher augmentation exposure ($\gamma = 6.77$, $p = 0.022$), while the automation estimate is small and statistically insignificant ($\beta = -1.63$, $p = 0.357$). A one-standard-deviation difference in augmentation exposure (0.093) is associated with a 0.63 percentage point larger change in job insecurity after the release of ChatGPT, equivalent to 7.4 per cent of the Wave 22 mean. The automation coefficient is small, negative and statistically insignificant, so there is no detectable differential change in job insecurity along this dimension, contrary to the expectation from the task-based literature \citep{Autor2003, Autor2013}. The estimate is imprecise, however: its 95\% confidence interval ($-5.09$ to $1.84$) corresponds to a differential change of between $-0.78$ and $+0.28$ percentage points for a one-standard-deviation difference in automation exposure (0.15).
+
+The exposure $\times$ COVID interactions are not statistically significant ($\delta = 2.27$, $p = 0.213$; $\theta = 2.70$, $p = 0.351$), so there is no detectable difference in how job insecurity changed between more and less exposed occupations during the pandemic years.
+
+In the pooled data, an OLS regression of job insecurity on age and age squared, without fixed effects or other controls, rejects a linear age profile in favour of a quadratic one. An F-test that the coefficient on age squared is zero, with standard errors clustered at the individual level, gives $F = 45.74$ ($p < 0.001$). Within workers, however, the quadratic term is small and statistically insignificant ($-0.001$, $p = 0.351$; Table~\ref{tab:baseline}): the curvature in the pooled data comes mainly from differences between workers of different ages, which the individual fixed effects already absorb.
+
+\begin{table}[H]
+\centering
+\caption{Baseline Estimates: Occupational Generative AI Exposure and Job Insecurity}
+\label{tab:baseline}
+\small
+\begin{tabular*}{0.75\textwidth}{@{\extracolsep{\fill}}lde}
+\toprule
+Variable & \multicolumn{1}{c}{Coef.} & \multicolumn{1}{c}{SE} \\
+\midrule
+Automation $\times$ Post ($\beta$) & -1.63 & (1.77) \\
+Augmentation $\times$ Post ($\gamma$) & 6.77^{**} & (2.95) \\
+\addlinespace[0.2cm]
+Automation $\times$ COVID ($\delta$) & 2.27 & (1.83) \\
+Augmentation $\times$ COVID ($\theta$) & 2.70 & (2.90) \\
+\addlinespace[0.2cm]
+Age & \multicolumn{1}{c}{Absorbed} & \\
+Age$^2$ & -0.001 & (0.001) \\
+\addlinespace[0.2cm]
+\multicolumn{3}{l}{\textit{Wave Fixed Effects, Relative to Wave 22 (2022)}} \\
+\quad Wave 15 (2015) & 1.93^{**} & (0.75) \\
+\quad Wave 16 (2016) & 2.37^{***} & (0.67) \\
+\quad Wave 17 (2017) & 1.82^{***} & (0.58) \\
+\quad Wave 18 (2018) & 1.20^{**} & (0.48) \\
+\quad Wave 19 (2019) & 1.70^{***} & (0.41) \\
+\quad Wave 20 (2020) & 1.50 & (1.50) \\
+\quad Wave 21 (2021) & -1.07 & (1.49) \\
+\quad Wave 23 (2023) & -3.22^{**} & (1.53) \\
+\quad Wave 24 (2024) & -2.54^{*} & (1.54) \\
+\addlinespace[0.2cm]
+Individual Fixed Effects & \multicolumn{1}{c}{Yes} & \\
+\midrule
+Observations & \multicolumn{1}{c}{63,921} & \\
+Individuals & \multicolumn{1}{c}{8,452} & \\
+\bottomrule
+\end{tabular*}
+
+\vspace{0.5cm}
+  \begin{minipage}{\textwidth}
+    \footnotesize
+    \textit{Notes:} Coefficients from the two-way fixed effects regression in Equation~\eqref{eq:baseline}. Dependent variable: self-reported per cent chance of losing one's job in the next 12 months (0--100). Standard errors clustered at the individual level in parentheses. Post = 1 for Waves 23--24 (2023--2024). COVID = 1 for Waves 20--21 (2020--2021). Automation and augmentation exposure \citep{JSA2025} measured at Wave 22 occupation (four-digit ANZSCO). The linear age term is absorbed by the individual and wave fixed effects because age is recorded at 30 June and rises by exactly one year per wave, so the wave fixed effects combine any change common to all workers with this common increase in age. Because the exposure interactions are included, the wave effects also refer to a worker with zero exposure, which lies outside the observed range of both scores, so they should not be read as the overall change in job insecurity after ChatGPT's release. Sample: HILDA Waves 15--24. $^{*}p<0.10$, $^{**}p<0.05$, $^{***}p<0.01$.
+  \end{minipage}
+\end{table}
+
+Table~\ref{tab:eventstudy} reports the coefficients from Equation~\eqref{eq:eventstudy}, with Wave 22 (2022) as the reference period, and Figure~\ref{fig:baseline_event} plots them. Before ChatGPT's release, none of the five augmentation coefficients for 2015 to 2019 is significant at the 5\% level. They are not flat, however: all five lie below zero, and those for 2016 ($-9.36$, $p = 0.091$) and 2019 ($-8.62$, $p = 0.066$) are significant at the 10\% level. This could indicate that the augmentation gradient was already drifting upwards before 2020, in the same direction as the gradient estimated after ChatGPT's release. In a review of recent econometric methods for comparing groups before and after a shock, \citet{Roth2023} point out that pre-treatment coefficients that are not statistically significant do not show that parallel trends hold, because such estimates are often too imprecise to detect a trend. The same applies here: the data cannot confirm or rule out such a drift, so the parallel trends assumption cannot be taken for granted.
+
+\begin{table}[H]
+\centering
+\caption{Dynamic Event-Study Estimates}
+\label{tab:eventstudy}
+\small
+\begin{tabular}{ldede}
+\toprule
+ & \multicolumn{2}{c}{Automation} & \multicolumn{2}{c}{Augmentation} \\
+\cmidrule(lr){2-3}\cmidrule(l){4-5}
+Wave & \multicolumn{1}{c}{Coef.} & \multicolumn{1}{c}{SE} & \multicolumn{1}{c}{Coef.} & \multicolumn{1}{c}{SE} \\
+\midrule
+Wave 15 (2015) & -1.92 & (3.18) & -0.10 & (5.35) \\
+Wave 16 (2016) & 1.74 & (3.13) & -9.36^{*} & (5.53) \\
+Wave 17 (2017) & -0.89 & (2.80) & -3.46 & (5.06) \\
+Wave 18 (2018) & 0.91 & (2.70) & -0.99 & (4.53) \\
+Wave 19 (2019) & 3.26 & (2.71) & -8.62^{*} & (4.68) \\
+Wave 20 (2020) & 5.27^{**} & (2.68) & 0.43 & (4.46) \\
+Wave 21 (2021) & 0.54 & (2.43) & -1.67 & (4.16) \\
+Wave 22 (2022) & \multicolumn{4}{c}{Reference} \\
+Waves 23--24 (2023--2024) & -1.11 & (1.95) & 3.48 & (3.34) \\
+\midrule
+Observations & \multicolumn{1}{c}{63,921} & & & \\
+Individuals & \multicolumn{1}{c}{8,452} & & & \\
+\bottomrule
+\end{tabular}
+
+\vspace{0.5cm}
+\begin{minipage}{\textwidth}
+  \footnotesize
+  \textit{Notes:} Dependent variable: self-reported per cent chance of losing one's job in the next 12 months (0--100). Coefficients $\beta_k$ and $\gamma_k$ (Waves 15--21) and $\beta_{\text{post}}$ and $\gamma_{\text{post}}$ (Waves 23--24 pooled) from Equation~\eqref{eq:eventstudy}, the same estimates plotted in Figure~\ref{fig:baseline_event}. Each coefficient is on the interaction between the worker's Wave 22 automation or augmentation exposure \citep{JSA2025} and the indicated wave, relative to Wave 22 (2022). Individual and wave fixed effects and age squared are included but not shown; the linear age term is absorbed. Standard errors clustered at the individual level in parentheses. Sample: HILDA Waves 15--24. $^{*}p<0.10$, $^{**}p<0.05$, $^{***}p<0.01$.
+\end{minipage}
+\end{table}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.95\textwidth]{fig1_baseline_event_study.pdf}
+\caption{Dynamic Event-Study Estimates: Generative AI Exposure and Job Insecurity, 2015--2024}
+\label{fig:baseline_event}
+\begin{figurenotes}
+\footnotesize
+\textit{Notes:} Coefficients $\beta_k$ and $\beta_{\text{post}}$ (automation, solid line with filled circles) and $\gamma_k$ and $\gamma_{\text{post}}$ (augmentation, dashed line with open squares) from Equation~\eqref{eq:eventstudy} with 95\% confidence intervals; Wave 22 (2022) is the reference period, and the 2023--2024 estimate pools Waves 23 and 24. The two series are shifted slightly apart horizontally so that both intervals are visible. The vertical line marks the release of ChatGPT on 30 November 2022, which falls after most Wave 22 interviews and before Wave 23. Standard errors are clustered at the individual level. Sample: 63,921 observations from 8,452 individuals, HILDA Waves 15--24.
+\end{figurenotes}
+\end{figure}
+
+After ChatGPT's release, the pooled augmentation coefficient for 2023 and 2024 is $3.48$ ($p = 0.297$), so relative to 2022 alone the change in the gradient is not statistically significant. The estimate in Table~\ref{tab:baseline} is larger and significant because Equation~\eqref{eq:baseline} compares the waves after ChatGPT's release with Waves 15 to 19 as well as 2022, and all of the augmentation coefficients for 2015 to 2019 lie below zero. The significance of the baseline estimate therefore depends on the earlier waves. If their lower level reflects a stable difference, the baseline comparison is appropriate. If it reflects a drift that would have continued without generative AI, the baseline estimate overstates the change. The data cannot distinguish between the two.
+
+The automation coefficients behave differently. None of those for 2015 to 2019 is significant, but the 2020 coefficient is significant at the 5\% level ($5.27$, $p = 0.049$). Deviations of this kind in the pandemic years are what the exposure $\times$ COVID terms in Equation~\eqref{eq:baseline} absorb. After ChatGPT's release, the pooled automation coefficient is small and insignificant ($-1.11$, $p = 0.569$).
+
+Why should exposure to augmentation, rather than automation, be associated with a larger rise in job insecurity? Two interpretations are consistent with the evidence, although this paper cannot test either. First, augmentation may still reduce the demand for labour. Generative AI makes workers faster at the tasks it assists with: in \citet{NoyZhang2023}, ChatGPT cut the time taken on professional writing tasks by 40 per cent. Augmentation raises productivity, but if demand for the output does not rise by as much, employers may need fewer hours of work to produce it \citep{JSA2025}. \citet{Teutloff2025} find that demand for freelance writing and translation fell by 20 to 50 per cent after ChatGPT's release. Second, in 2024 generative AI was used somewhat more often to assist with tasks than to complete them. \citet{Handa2025} classify 57 per cent of conversations with the Claude chatbot as augmenting human work and 43 per cent as automating it, and US workers report that generative AI helps most with writing, administrative tasks and summarising information \citep{Bick2024}. Workers in occupations with high augmentation exposure may therefore have been more likely to use the technology in their own work, which could have made its possible consequences for their jobs more salient. Both interpretations predict the same pattern in job insecurity, and HILDA does not ask workers whether they use generative AI at work or why they expect to lose their jobs, so neither can be tested here.
+
+\FloatBarrier
+\subsection{Heterogeneity Analysis}\label{sec:heterogeneity}
+
+Table~\ref{tab:heterogeneity} presents the heterogeneity estimates by occupation group, education level and gender. The baseline estimate is an average gradient across all workers. Because exposure is already measured for detailed four-digit occupations, the question here is different: whether the change in job insecurity associated with a given level of exposure differs across groups of workers. The augmentation gradient is not confined to a particular group of workers: it is positive in every education group and for both male and female workers. By occupation, the estimates are positive in all four white-collar groups and negative in all four blue-collar groups, and the white-collar average exceeds the blue-collar average at the 5\% level. No automation coefficient is significant at the 5\% level in any group.
+\begin{table}[H]
+\centering
+\caption{Heterogeneity Analysis by Occupation, Education and Gender}
+\label{tab:heterogeneity}
+\footnotesize
+\begin{tabular}{lrdede}
+\toprule
+Group & N & \multicolumn{2}{c}{Automation ($\beta$)} & \multicolumn{2}{c}{Augmentation ($\gamma$)} \\
+\cmidrule(lr){3-4}\cmidrule(l){5-6}
+ & & \multicolumn{1}{c}{Coef.} & \multicolumn{1}{c}{SE} & \multicolumn{1}{c}{Coef.} & \multicolumn{1}{c}{SE} \\
+\midrule
+\multicolumn{6}{l}{\textit{Panel A: Occupation Groups}} \\
+\multicolumn{6}{l}{\textit{White-collar}} \\
+\quad Managers & 8,581 & -9.65 & (8.77) & 17.09^{**} & (7.75) \\
+\quad Professionals & 18,307 & 5.01 & (4.10) & 7.26 & (6.33) \\
+\quad Clerical and Administrative Workers & 9,002 & -6.31 & (4.90) & 13.25^{*} & (6.95) \\
+\quad Sales Workers & 4,477 & 11.49 & (12.56) & 3.13 & (10.54) \\
+\quad Wald test of equal coefficients [$p$] & & \multicolumn{1}{c}{[0.141]} & & \multicolumn{1}{c}{[0.203]} & \\
+\multicolumn{6}{l}{\textit{Blue-collar}} \\
+\quad Technicians and Trades Workers & 7,076 & 5.56 & (6.38) & -8.74 & (6.07) \\
+\quad Community and Personal Service Workers & 7,981 & 5.57 & (7.36) & -7.18 & (5.78) \\
+\quad Machinery Operators and Drivers & 4,124 & 0.16 & (9.65) & -7.10 & (7.17) \\
+\quad Labourers & 4,373 & -4.26 & (16.25) & -5.75 & (9.84) \\
+\quad Wald test of equal coefficients [$p$] & & \multicolumn{1}{c}{[0.910]} & & \multicolumn{1}{c}{[0.972]} & \\
+\addlinespace
+White-collar minus blue-collar average & & -2.09 & (6.01) & 17.27^{**} & (8.47) \\
+\midrule
+\multicolumn{6}{l}{\textit{Panel B: Education Levels}} \\
+Low (Year 12 or below) & 17,880 & -5.25^{*} & (2.82) & 10.14^{***} & (3.64) \\
+Medium (Certificate/Diploma) & 21,565 & -2.21 & (2.86) & 6.46^{*} & (3.52) \\
+High (Bachelor+) & 24,458 & 3.17 & (3.12) & 4.72 & (3.26) \\
+Wald test of equal coefficients [$p$] & & \multicolumn{1}{c}{[0.117]} & & \multicolumn{1}{c}{[0.101]} & \\
+\midrule
+\multicolumn{6}{l}{\textit{Panel C: Gender}} \\
+Male & 30,713 & -0.73 & (2.66) & 5.83^{*} & (3.31) \\
+Female & 33,208 & -2.37 & (2.18) & 7.17^{**} & (3.00) \\
+Wald test of equal coefficients [$p$] & & \multicolumn{1}{c}{[0.615]} & & \multicolumn{1}{c}{[0.511]} & \\
+\bottomrule
+\end{tabular}
+
+\vspace{0.3cm}
+\begin{minipage}{\textwidth}
+  \footnotesize
+  \textit{Notes:} Estimates of Equation~\eqref{eq:heterogeneity}. Dependent variable: self-reported per cent chance of losing one's job in the next 12 months (0--100). Every regression includes individual and wave fixed effects, age squared (the linear age term is absorbed) and group-specific exposure $\times$ COVID terms, which are not shown. Panel A comes from two separate regressions, one for white-collar (ANZSCO major groups 1, 2, 5 and 6) and one for blue-collar workers (groups 3, 4, 7 and 8); Panels B and C each come from a single full-sample regression. Groups are fixed at the worker's Wave 22 occupation, education and gender. Panel B omits 18 observations with undetermined education in Wave 22. N is the number of observations. Standard errors clustered at the individual level in parentheses. The Wald test rows give $p$-values for the hypothesis that all group coefficients in that regression are equal. The white-collar minus blue-collar row compares the averages of the four white-collar and the four blue-collar coefficients, each group weighted by its number of Wave 22 workers; as the two regressions use separate samples, its variance is the sum of the two variances. Sample: 63,921 observations from 8,452 individuals, HILDA Waves 15--24. $^{*}p<0.10$, $^{**}p<0.05$, $^{***}p<0.01$.
+\end{minipage}
+\end{table}
+
+
+
+\subsubsection{Occupation Group}
+
+Among white-collar workers, the augmentation coefficients are positive in all four groups. The coefficients are largest for Managers ($\gamma = 17.09$, $p = 0.027$) and Clerical and Administrative Workers ($\gamma = 13.25$, $p = 0.057$). The coefficients for Professionals ($7.26$, $p = 0.251$) and Sales Workers ($3.13$, $p = 0.766$) are smaller and insignificant. For Managers, a one-standard-deviation difference in augmentation exposure across all workers (0.093) is associated with a 1.59 percentage point larger change in job insecurity after ChatGPT's release, 18.6 per cent of their Wave 22 mean. For Clerical and Administrative Workers the figure is 1.23 percentage points, or 14.8 per cent. None of the automation coefficients is significant.
+
+
+Among blue-collar workers, all four augmentation coefficients are negative, between $-5.75$ for Labourers and $-8.74$ for Technicians and Trades Workers, and none is significant ($p \geq 0.150$). No automation coefficient is significant either.
+
+The four white-collar estimates are not precise enough to distinguish between them (Wald test of equality, $p = 0.203$): the coefficient for Professionals is smaller than those for Managers and Clerical and Administrative Workers, but their confidence intervals overlap widely. On average, however, the augmentation coefficients of the white-collar groups exceed those of the blue-collar groups by $17.27$ ($p = 0.041$), with each group weighted by its number of workers, although the confidence interval is wide ($0.67$ to $33.88$). The contrast between white-collar and blue-collar groups is consistent with where generative AI has been adopted. In US surveys from 2024, adoption at work was highest in computer and mathematical, management, and business and finance occupations, and relatively low in personal service and blue-collar occupations \citep{Bick2024}. If using the technology makes its consequences more salient, the gradient would be expected to appear mainly in white-collar occupations, as it does here. However, the blue-collar estimates are too imprecise to show whether a gradient is absent or simply not detected.
+
+\subsubsection{Education}
+
+In Panel B the augmentation coefficients are $10.14$ ($p = 0.005$) for workers with Year 12 or below, $6.46$ ($p = 0.066$) for those with a certificate or diploma, and $4.72$ ($p = 0.148$) for those with a bachelor's degree or higher. No automation coefficient is significant at the 5\% level. The largest in magnitude is $-5.25$ ($p = 0.063$) for workers with Year 12 or below. The estimates are too imprecise to support an ordering across education levels (Wald test of equality, $p = 0.101$). Because the coefficients measure the change in job insecurity per unit of exposure, they do not simply reflect the higher exposure of occupations that require more education \citep{Felten2023}. The same holds in this sample, where average exposure rises with workers' education (Appendix Table~\ref{tab:anzsco1}). For a given difference in augmentation exposure, the change in job insecurity is not larger for workers with a bachelor's degree or higher. Their coefficient is the smallest of the three, although the differences are not significant. Unlike the occupation groups, for which the white-collar average exceeds the blue-collar average at the 5\% level, the education groups give no clear evidence of a difference in the gradient.
+
+\subsubsection{Gender}
+
+The augmentation coefficient is $7.17$ ($p = 0.017$) for female workers and $5.83$ ($p = 0.079$) for male workers. Both automation coefficients are small, negative and insignificant ($\beta = -2.37$ for female workers and $\beta = -0.73$ for male workers). The two augmentation estimates are similar (Wald test of equality, $p = 0.511$), so the data do not point to a difference between male and female workers. Female workers perform more routine tasks than male workers across all sectors and occupations, which places more of them at high risk of automation \citep{Brussevich2019}, and in this sample female workers are in more exposed occupations on average (Appendix Table~\ref{tab:anzsco1}). Because the difference arises within occupations as well as between them, occupation-level scores cannot capture all of it: a male and a female worker in the same occupation receive the same score. The comparison here therefore shows whether male and female workers responded differently to the same occupational exposure, not whether female workers are more exposed through the tasks they perform.
+
+\subsection{Robustness Checks}\label{sec:robustness}
+
+Three robustness checks probe the baseline estimates. A balanced panel addresses changes in sample composition, a prime-age sample focuses on workers with the strongest labour market attachment, and a placebo test asks whether a similar gradient appears at a date when ChatGPT did not yet exist. All three keep exposure fixed at the Wave 22 occupation and otherwise follow the baseline specification, except that the placebo sample contains no pandemic waves. Table~\ref{tab:robustness} collects the estimates.
+
+\begin{table}[H]
+\centering
+\caption{Robustness Checks}
+\label{tab:robustness}
+\small
+\begin{tabular}{ldededede}
+\toprule
+ & \multicolumn{2}{c}{(1) Baseline} & \multicolumn{2}{c}{(2) Balanced Panel} & \multicolumn{2}{c}{(3) Prime-Age} & \multicolumn{2}{c}{(4) Placebo (2018)} \\
+\cmidrule(lr){2-3}\cmidrule(lr){4-5}\cmidrule(lr){6-7}\cmidrule(l){8-9}
+ & \multicolumn{1}{c}{Coef.} & \multicolumn{1}{c}{SE} & \multicolumn{1}{c}{Coef.} & \multicolumn{1}{c}{SE} & \multicolumn{1}{c}{Coef.} & \multicolumn{1}{c}{SE} & \multicolumn{1}{c}{Coef.} & \multicolumn{1}{c}{SE} \\
+\midrule
+Automation $\times$ Post ($\beta$) & -1.63 & (1.77) & -2.47 & (2.51) & -1.14 & (2.29) & 2.70 & (2.41) \\
+Augmentation $\times$ Post ($\gamma$) & 6.77^{**} & (2.95) & 5.92 & (4.27) & 8.04^{**} & (3.90) & -1.13 & (3.96) \\
+\midrule
+Waves & \multicolumn{2}{c}{15--24} & \multicolumn{2}{c}{15--24} & \multicolumn{2}{c}{15--24} & \multicolumn{2}{c}{15--19} \\
+Observations & \multicolumn{2}{c}{63,921} & \multicolumn{2}{c}{29,690} & \multicolumn{2}{c}{43,416} & \multicolumn{2}{c}{28,308} \\
+Individuals & \multicolumn{2}{c}{8,452} & \multicolumn{2}{c}{2,969} & \multicolumn{2}{c}{6,575} & \multicolumn{2}{c}{6,999} \\
+\bottomrule
+\end{tabular}
+
+\vspace{0.5cm}
+\begin{minipage}{\textwidth}
+  \footnotesize
+  \textit{Notes:} Dependent variable: self-reported per cent chance of losing one's job in the next 12 months (0--100). All columns estimate Equation~\eqref{eq:baseline} with individual and wave fixed effects and age squared (the linear age term is absorbed), which are not shown; exposure \citep{JSA2025} is fixed at each worker's Wave 22 occupation. Columns (1) to (3) also include the exposure $\times$ COVID terms, not shown. Column (2) keeps workers observed in all ten waves; column (3) keeps observations aged 25--54. Column (4) uses only Waves 15--19, which precede both ChatGPT's release and the pandemic years, and sets a pseudo-Post indicator equal to one for Waves 18 and 19 (2018--2019); with no pandemic waves in this sample, it has no COVID terms. Standard errors clustered at the individual level in parentheses. Sample: HILDA, with the waves used in each column listed in the table. $^{*}p<0.10$, $^{**}p<0.05$, $^{***}p<0.01$.
+\end{minipage}
+\end{table}
+
+\subsubsection{Balanced Panel}
+
+Workers who enter or leave the panel may differ systematically from those who are observed throughout. Restricting the sample to the 2,969 workers present in all ten waves (29,690 observations, 46.4 per cent of the baseline observations) gives an augmentation coefficient of similar size, $\gamma = 5.92$. It is not statistically significant ($p = 0.165$; 95\% confidence interval $-2.44$ to $14.28$), as the balanced panel keeps fewer than half of the baseline observations. The automation coefficient remains insignificant ($\beta = -2.47$, $p = 0.325$).
+
+\subsubsection{Prime-Age Workers}
+
+Workers at the two ends of the age distribution may differ from the rest of the sample. In the pooled data job insecurity varies non-linearly with age (Section~\ref{sec:baseline}), and the expectations of job loss of younger and older workers may reflect entry into or exit from the labour force rather than their occupation's exposure. Limiting the sample to workers aged 25 to 54 leaves 6,575 people and 43,416 observations (67.9 per cent of the baseline observations). The augmentation coefficient is slightly larger than in the baseline, $\gamma = 8.04$ ($p = 0.039$), and the automation coefficient remains insignificant ($\beta = -1.14$, $p = 0.618$).
+
+\subsubsection{Placebo Test}
+
+If the baseline estimates reflected a trend that predates ChatGPT, a similar gradient should appear at an earlier, arbitrary date. I therefore re-estimate Equation~\eqref{eq:baseline} on Waves 15 to 19 only, which end before both ChatGPT's release and the pandemic years, so that neither shock can produce a spurious change, and assign a pseudo-release between Waves 17 and 18. The pseudo-Post period thus covers two waves (2018 and 2019), as the period after ChatGPT's release does (2023 and 2024). The placebo estimates show no differential change: the augmentation coefficient is $-1.13$ ($p = 0.776$) and the automation coefficient is $2.70$ ($p = 0.263$). The augmentation gradient did not change between 2015--2017 and 2018--2019, so the baseline estimate is unlikely to reflect a steady trend over the late 2010s. The test cannot rule out a change between 2019 and 2022. In the event study (Table~\ref{tab:eventstudy}), however, the augmentation coefficients for 2020 and 2021 are close to zero ($0.43$ and $-1.67$), the same level as the 2022 reference. They therefore show no rise in the three years before ChatGPT's release. The two coefficients significant at the 10\% level, for 2016 ($-9.36$) and 2019 ($-8.62$), both predate the pandemic.
+
+\section{Limitations and Further Work}\label{sec:limits}
+
+\subsection{Limitations}
+
+The most important limitation is that the technology has changed faster than the data. The two waves after ChatGPT's release cover interviews up to early 2025, and the JSA scores rate each occupation's tasks against the capabilities of generative AI at the time of the assessment \citep{JSA2025}. The use of AI has since shifted towards delegating complete tasks. On Claude.ai, the share of conversations in which users hand over a whole task rose from 27 per cent in late 2024 to 39 per cent eight months later, and automation-type use came to exceed augmentation-type use \citep{Anthropic2025}. In US payroll data, employment of workers aged 22 to 25 in AI-exposed occupations has fallen behind that of less exposed workers. The gap has widened since August 2025 and is concentrated in occupations where AI use mainly substitutes for human tasks \citep{Brynjolfsson2026}. Such changes could alter which occupations are exposed, and whether that exposure takes the form of automation or augmentation. The scores used here may therefore not describe exposure to the technology in its current form, and the estimates describe how job insecurity changed during the first phase of generative AI rather than in response to its later forms.
+
+The short period after ChatGPT's release also limits the analysis. With only two such waves, which the estimates pool, it is not possible to tell whether the gradient appeared immediately or built up over time.
+
+The comparison with the period before ChatGPT's release is also imperfect. The augmentation coefficients for 2015 to 2019 all lie below zero, and although none is significant at the 5\% level, a mild upward drift before 2020 cannot be ruled out. Because the pooled estimate compares the waves after ChatGPT's release with these earlier waves as well as with 2022, such a drift would raise it. The balanced-panel estimate is of similar size to the baseline but imprecise, so the results rest on the full, unbalanced panel, and the sample contains only workers who remained employed.
+
+The outcome measures how workers perceive their risk of job loss, not whether they lose their jobs. The exposure scores describe occupations, so they cannot capture differences in AI adoption between firms or differences in task content between workers in the same occupation, and they are missing for occupations coded only at a ``not further defined'' level. Finally, the paper's setting is Australia, whose labour market institutions differ from those of other developed economies \citep{Venn2009, OECD2020}, so the results may not carry over directly to other countries.
+
+\subsection{Further Work}
+
+When HILDA releases Waves 25 and 26, it will become possible to see whether the gradient documented here fades, persists or widens, and so to distinguish a transitional reaction from a lasting change in how workers view their prospects. More waves would also sharpen the estimates for individual occupation groups, which are much less precise than the pooled estimate. The blue-collar estimates, for example, are currently too imprecise to show whether a gradient is absent or simply not detected. Repeating the analysis with exposure measures updated for more autonomous AI systems would show whether the pattern found here extends to them.
+
+The two interpretations of the augmentation gradient in Section~\ref{sec:baseline} could be tested with direct information on how workers use the technology. If HILDA or another panel asked respondents whether they use generative AI at work and why they expect to lose their jobs, it would be possible to tell whether the gradient reflects lower demand for their labour or the greater salience that comes from using the technology. Linking workers to their employers' adoption of AI would also capture differences within occupations that occupation-level scores miss.
+
+Longer panels would also allow changes in perceived risk to be linked to later job loss and occupational moves, and to outcomes associated with job insecurity, such as job satisfaction and mental health \citep{Sverke2002}, which HILDA also records. Comparing countries with different labour market institutions could also show which arrangements, if any, moderate workers' response to AI.
+
+\section{Conclusion}\label{sec:conclusion}
+
+After ChatGPT's release in November 2022, job insecurity among Australian workers rose more in occupations with higher augmentation exposure, while no comparable gradient is detectable for automation exposure. This comparison uses every earlier wave outside the pandemic years. Relative to 2022 alone, the change is smaller and not statistically significant, so a mild upward drift before 2020 cannot be ruled out. Two interpretations are consistent with the pattern. Generative AI may reduce the hours of work employers need even when it assists workers rather than replacing them, and workers in occupations with high augmentation exposure may have been more likely to use the technology in their own jobs. HILDA records neither whether workers use generative AI at work nor why they expect to lose their jobs, so neither interpretation can be tested here.
+
+By occupation, the estimates are positive in all four white-collar groups and largest for managers and clerical workers, those for all four blue-collar groups are negative and insignificant, and the white-collar average exceeds the blue-collar average at the 5\% level. The augmentation coefficients are positive in every education group and for both male and female workers. All but the one for workers with a bachelor's degree or higher are individually significant at least at the 10\% level, although the differences between groups are not.
+
+These results carry tentative implications for policy. Because job insecurity is itself linked to lower job satisfaction and poorer mental health \citep{Sverke2002}, the rise in job insecurity among workers in occupations with high augmentation exposure matters in its own right, not only as a possible signal of later displacement. Studies and policy discussions that identify workers at risk from technology have often relied on automation exposure. These measures would miss the workers whose job insecurity rose here, because the rise tracks augmentation exposure instead. The estimates measure perceptions rather than job loss, however, so they show where job insecurity rose, not where displacement will occur.
+
+The data cannot yet show whether the augmentation gradient presages actual labour market disruption or reflects a transitional reaction that subsides with familiarity. Telling the two apart will require later HILDA waves and exposure measures updated as AI capabilities evolve.
+
+\newpage
+\phantomsection\addcontentsline{toc}{section}{References}
+{\raggedright % no stretched word spacing around long URLs
+\setlength{\parskip}{0pt}\setlength{\bibsep}{4pt plus 1pt} % compact gaps between entries
+\bibliography{thesis_references}
+}
+
+\clearpage
+\appendix
+\section*{Data Appendix}\phantomsection\addcontentsline{toc}{section}{Data Appendix}\label{app:data}
+
+\begin{table}[H]
+\setstretch{1} % [H] floats do not get setspace's single spacing automatically
+\centering
+\caption{Average Generative AI Exposure by Occupation Group, Education and Gender, Wave 22}
+\label{tab:anzsco1}
+\small
+\begin{tabular}{clccc}
+\toprule
+ANZSCO & Group & Workers & Automation & Augmentation \\
+\midrule
+\multicolumn{5}{l}{\textit{Panel A: Occupation Groups}} \\
+1 & Managers & 1,024 & 0.40 & 0.71 \\
+2 & Professionals & 2,208 & 0.40 & 0.68 \\
+3 & Technicians and Trades Workers & 961 & 0.27 & 0.61 \\
+4 & Community and Personal Service Workers & 1,129 & 0.28 & 0.57 \\
+5 & Clerical and Administrative Workers & 1,130 & 0.61 & 0.70 \\
+6 & Sales Workers & 738 & 0.46 & 0.65 \\
+7 & Machinery Operators and Drivers & 550 & 0.27 & 0.55 \\
+8 & Labourers & 712 & 0.19 & 0.46 \\
+\midrule
+\multicolumn{5}{l}{\textit{Panel B: Education Levels}} \\
+\multicolumn{2}{l}{Low (Year 12 or below)} & 2,718 & 0.36 & 0.60 \\
+\multicolumn{2}{l}{Medium (Certificate/Diploma)} & 2,754 & 0.37 & 0.62 \\
+\multicolumn{2}{l}{High (Bachelor+)} & 2,978 & 0.40 & 0.67 \\
+\midrule
+\multicolumn{5}{l}{\textit{Panel C: Gender}} \\
+\multicolumn{2}{l}{Male} & 4,030 & 0.34 & 0.62 \\
+\multicolumn{2}{l}{Female} & 4,422 & 0.40 & 0.65 \\
+\bottomrule
+\end{tabular}
+
+\vspace{0.5cm}
+\begin{minipage}{0.9\textwidth}
+  \footnotesize
+  \textit{Notes:} Means of the four-digit occupation scores from \citet{JSA2025}, weighted by the number of Wave 22 workers in each four-digit occupation. Education groups follow HILDA's \texttt{edhigh1} as in Table~\ref{tab:sumstats}; two workers with undetermined education are omitted from Panel B. In Panel A, each of the groups classified as white-collar (1, 2, 5 and 6) has higher average automation and augmentation exposure than each of the groups classified as blue-collar (3, 4, 7 and 8). The Australian Bureau of Statistics classifies Community and Personal Service Workers (group 4) as white-collar \citep{ABS2011}; this paper classifies them as blue-collar because their tasks are mainly manual, consistent with their lower exposure (Section~\ref{sec:hilda}). Sample: 8,452 workers, HILDA Wave 22.
+\end{minipage}
+\end{table}
+
+\begin{table}[H]
+\setstretch{1} % [H] floats do not get setspace's single spacing automatically
+\centering
+\caption{Average Generative AI Exposure by Two-Digit ANZSCO Occupation Group, Wave 22}
+\label{tab:anzsco2}
+\footnotesize
+\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{clccc}
+\toprule
+ANZSCO & Occupation Group & Workers & Automation & Augmentation \\
+\midrule
+11 & Chief Executives, General Managers and Legislators & 65 & 0.29 & 0.66 \\
+12 & Farmers and Farm Managers & 25 & 0.34 & 0.66 \\
+13 & Specialist Managers & 653 & 0.39 & 0.71 \\
+14 & Hospitality, Retail and Service Managers & 281 & 0.46 & 0.72 \\
+21 & Arts and Media Professionals & 40 & 0.42 & 0.67 \\
+22 & Business, Human Resource and Marketing Professionals & 462 & 0.52 & 0.73 \\
+23 & Design, Engineering, Science and Transport Professionals & 292 & 0.36 & 0.71 \\
+24 & Education Professionals & 539 & 0.36 & 0.64 \\
+25 & Health Professionals & 498 & 0.31 & 0.68 \\
+26 & ICT Professionals & 139 & 0.57 & 0.75 \\
+27 & Legal, Social and Welfare Professionals & 238 & 0.37 & 0.65 \\
+31 & Engineering, ICT and Science Technicians & 204 & 0.44 & 0.70 \\
+32 & Automotive and Engineering Trades Workers & 205 & 0.22 & 0.59 \\
+33 & Construction Trades Workers & 158 & 0.17 & 0.57 \\
+34 & Electrotechnology and Telecommunications Trades Workers & 154 & 0.22 & 0.59 \\
+35 & Food Trades Workers & 66 & 0.27 & 0.62 \\
+36 & Skilled Animal and Horticultural Workers & 85 & 0.22 & 0.54 \\
+39 & Other Technicians and Trades Workers & 89 & 0.28 & 0.60 \\
+41 & Health and Welfare Support Workers & 187 & 0.36 & 0.66 \\
+42 & Carers and Aides & 515 & 0.24 & 0.57 \\
+43 & Hospitality Workers & 183 & 0.26 & 0.47 \\
+44 & Protective Service Workers & 139 & 0.26 & 0.59 \\
+45 & Sports and Personal Service Workers & 105 & 0.33 & 0.59 \\
+51 & Office Managers and Program Administrators & 164 & 0.49 & 0.71 \\
+52 & Personal Assistants and Secretaries & 56 & 0.64 & 0.69 \\
+53 & General Clerical Workers & 172 & 0.72 & 0.69 \\
+54 & Inquiry Clerks and Receptionists & 202 & 0.67 & 0.69 \\
+55 & Numerical Clerks & 228 & 0.68 & 0.73 \\
+56 & Clerical and Office Support Workers & 62 & 0.50 & 0.63 \\
+59 & Other Clerical and Administrative Workers & 246 & 0.53 & 0.69 \\
+61 & Sales Representatives and Agents & 95 & 0.57 & 0.71 \\
+62 & Sales Assistants and Salespersons & 557 & 0.43 & 0.64 \\
+63 & Sales Support Workers & 86 & 0.50 & 0.63 \\
+71 & Machine and Stationary Plant Operators & 137 & 0.25 & 0.54 \\
+72 & Mobile Plant Operators & 132 & 0.21 & 0.53 \\
+73 & Road and Rail Drivers & 198 & 0.30 & 0.56 \\
+74 & Storepersons & 83 & 0.34 & 0.60 \\
+81 & Cleaners and Laundry Workers & 138 & 0.12 & 0.41 \\
+82 & Construction and Mining Labourers & 94 & 0.13 & 0.39 \\
+83 & Factory Process Workers & 104 & 0.24 & 0.50 \\
+84 & Farm, Forestry and Garden Workers & 84 & 0.20 & 0.47 \\
+85 & Food Preparation Assistants & 114 & 0.23 & 0.53 \\
+89 & Other Labourers & 178 & 0.22 & 0.45 \\
+\bottomrule
+\end{tabular}
+
+\vspace{0.5cm}
+\begin{minipage}{0.9\textwidth}
+  \footnotesize
+  \textit{Notes:} Means of the four-digit occupation scores from \citet{JSA2025}, weighted by the number of Wave 22 workers in each four-digit occupation. Sample: 8,452 workers in all eight ANZSCO major groups, HILDA Wave 22.
+\end{minipage}
+\end{table}
+\end{document}
