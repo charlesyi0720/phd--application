@@ -1,7 +1,7 @@
 \documentclass[11pt,a4paper]{article}
 
 % ---------- Statement of Purpose: master draft ----------
-% To build a school's version, change the \school line below (general, columbia, cornell, bu, georgetown, uw, brown)
+% To build a school's version, change the \school line below (general, columbia, cornell, bu, georgetown, uw, brown, ut)
 % "general" drops the school name and the school-specific paragraph.
 % and recompile. \program and the final paragraph switch automatically.
 % Lines marked % CHECK need Charles to confirm before submission.
@@ -29,6 +29,7 @@
   \ifdefstring{\school}{brown}{Brown University}{}%
   \ifdefstring{\school}{uw}{University of Washington}{}%
   \ifdefstring{\school}{cornell}{Cornell University}{}%
+  \ifdefstring{\school}{ut}{The University of Texas at Austin}{}%
 }
 
 \newcommand{\fit}{%
@@ -49,6 +50,9 @@
   }{}%
   \ifdefstring{\school}{cornell}{%
     At Cornell, Philipp Kircher's research on job search and hiring, and on how technological change affects the workforce, is close to the hiring margin at the centre of my proposal.%
+  }{}%
+  \ifdefstring{\school}{ut}{%
+    At the University of Texas at Austin, Nitya Pandalai-Nayar's work on why some technological transitions are slow, with younger workers carrying most of the adjustment (Ad\~{a}o, Beraja and Pandalai-Nayar, 2024), is close to the entry-level margin at the centre of my proposal.%
   }{}%
 }
 
