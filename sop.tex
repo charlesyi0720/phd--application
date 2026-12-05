@@ -50,7 +50,7 @@
     At the University of Washington, Stephen Turnovsky's work on growth, progressive taxation and inequality speaks to how redistribution should respond as AI's capability expands.%
   }{}%
   \ifdefstring{\school}{cornell}{%
-    At Cornell, Philipp Kircher's research on job search and hiring, and on how technological change affects the workforce, is close to the hiring margin at the centre of my proposal, and Julieta Caunedo's measures of occupations' exposure to capital-embodied technical change (Caunedo, Jaume and Keller, 2023) suggest how I could move beyond the exposure scores I used in my thesis.%
+    At Cornell, Philipp Kircher's work on job search and hiring, and on the impact of technological change on the workforce, is closely related to the hiring margin at the centre of my proposal, and Julieta Caunedo's measures of occupations' exposure to capital-embodied technical change (Caunedo, Jaume and Keller, 2023) suggest how I might go beyond the exposure measures I used in my thesis.%
   }{}%
   \ifdefstring{\school}{ut}{%
     At the University of Texas at Austin, Nitya Pandalai-Nayar's work on why some technological transitions are slow, with younger workers carrying most of the adjustment (Ad\~{a}o, Beraja and Pandalai-Nayar, 2024), is close to the entry-level margin at the centre of my proposal.%
@@ -60,8 +60,11 @@
 % Georgetown asks for a 500-word statement: it gets the short body below.
 \newif\ifshortsop
 \ifdefstring{\school}{georgetown}{\shortsoptrue}{\shortsopfalse}
+% New long body (Charles's rewrite) for every school except columbia (submitted) and georgetown (500-word version)
 \newif\ifcornellsop
-\ifdefstring{\school}{cornell}{\cornellsoptrue}{\cornellsopfalse}
+\cornellsoptrue
+\ifdefstring{\school}{columbia}{\cornellsopfalse}{}
+\ifdefstring{\school}{georgetown}{\cornellsopfalse}{}
 
 \begin{document}
 
@@ -92,7 +95,7 @@ In mathematics, I took Calculus~2 at the University of Melbourne (91). During th
 Since July 2026, I have taught tutorials in Intermediate Macroeconomics, which has prepared me to teach from my first year.
 
 \heading{Goals and fit}
-After the PhD, I would like to research how economies adjust to AI, in academia or at a policy institution. At Cornell, Philipp Kircher's work on job search and hiring, and on the impact of technological change on the workforce, is closely related to the hiring margin at the centre of my proposal, and Julieta Caunedo's measures of occupations' exposure to capital-embodied technical change (Caunedo, Jaume and Keller, 2023) suggest how I might go beyond the exposure measures I used in my thesis.
+After the PhD, I would like to research how economies adjust to AI, in academia or at a policy institution. \fit
 \else
 \ifshortsop
 \headingsfalse
