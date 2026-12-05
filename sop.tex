@@ -60,6 +60,8 @@
 % Georgetown asks for a 500-word statement: it gets the short body below.
 \newif\ifshortsop
 \ifdefstring{\school}{georgetown}{\shortsoptrue}{\shortsopfalse}
+\newif\ifcornellsop
+\ifdefstring{\school}{cornell}{\cornellsoptrue}{\cornellsopfalse}
 
 \begin{document}
 
@@ -68,6 +70,30 @@
 Ruifeng (Charles) Yi \quad\textbar\quad PhD in Economics\ifdefstring{\school}{general}{}{, \program}
 \end{center}
 
+\ifcornellsop
+\heading{Research interests}
+The central question that interests me in economics is this: if AI is capable of doing most of the work that people do, how would an economy based on labour income keep functioning? Some in the tech industry expect AI to bring very cheap goods and very profitable firms, with many people out of jobs, but economists are far from settled. Acemoglu (2025) puts the increase in total factor productivity due to AI at no more than 0.66\% over a decade. Korinek and Suh (2024) show that wages could either keep rising or collapse depending on the rate at which automation proceeds relative to capital accumulation. Policy will have to be designed before we know which world we will end up in. Within macro and labour economics, I am most interested in how AI will shift labour demand across occupations and age groups, what the aggregate implications of those shifts will be (such as the labour share), and what fiscal and labour-market policy is appropriate when the speed of change is uncertain.
+
+\heading{Research experience}
+My Honours thesis under Associate Professor Jan Kab\'{a}tek was my first attempt to measure this transition. I examined whether workers in occupations more exposed to generative AI became more anxious about job loss after ChatGPT's launch. I linked restricted-release panel data from the HILDA Survey to Jobs and Skills Australia's occupation-level scores, which separate automation from augmentation exposure. The difficult part was identification. There was no instrument I could justify, and every worker was exposed to generative AI after its launch, so there was no untreated group for a standard difference-in-differences design. Instead, I compared workers by how exposed their occupation was, using two-way fixed effects and event-study estimates.
+
+I expected automation exposure to be linked to increased job insecurity, but found no detectable effect. Insecurity instead rose more where augmentation exposure was higher: a one-standard-deviation difference is associated with a 0.63 percentage point larger rise in insecurity (7.4\% of the 2022 mean), concentrated in white-collar occupations. I think the timing of the data explains this. My sample ends in 2024, when generative AI was largely being used to assist workers rather than replace them. Now that agentic AI can take on whole tasks, I expect automation to become the primary source of anxiety. My supervisor and I are preparing to test this with the newest HILDA wave and are writing up the thesis for publication. The design has one further limitation, which is the basis of my next project: my sample only includes people in work, so it never observes those who were not hired, and US evidence suggests that young entrants bear the brunt of the adjustment.
+
+\heading{Proposed research}
+My near-term project looks at what AI is doing to the bottom rung of the career ladder. Since 2022, employment of workers in their early 20s has declined in the most AI-exposed occupations, mainly through fewer hires, while employment of more experienced workers has been largely unaffected (Brynjolfsson, Chandar and Chen, 2026; Hosseini and Lichtinger, 2026). As entry-level jobs are where workers acquire the tacit knowledge that makes them senior, fewer junior hires today may mean fewer experienced workers tomorrow. I intend to build a life-cycle model of occupational choice in the tradition of Keane and Wolpin (1997) and Dix-Carneiro (2014), in which experience is gained only while employed, AI substitutes for junior tasks and complements senior work, and sticky entry wages mean that weaker demand leads to fewer hires. Estimated primarily on the US CPS and PSID, with Australian HILDA data as a comparison, the model will measure the lifetime losses of cohorts entering after 2022 and show when a shortage of senior workers might emerge. Because the gap for young workers persists after controlling for occupations' exposure to interest-rate increases (Brynjolfsson, Chandar and Chen, 2026), the model could also separate the effect of AI from that of the 2022--23 monetary tightening.
+
+In the longer run, I would like to use this framework to study the transition. Gradually increasing the share of junior and senior tasks that AI can do traces a path to an economy in which AI does most of the work. Along that path, workers may change how they invest in skills and which careers they pursue, labour's share of income may fall, and the case for redistribution, such as taxing the rents that AI generates and transferring them to households (Korinek and Stiglitz, 2019), may grow. I want to ask how labour-market policy, skills investment and redistribution should evolve as AI's capability expands at an uncertain rate.
+
+\heading{Preparation}
+In my Honours year at the University of Melbourne, my core subjects in advanced microeconomics, macroeconomics and econometrics averaged 86, my thesis received 89, and my overall weighted average was 86.6. I completed my Bachelor of Commerce (economics major) there in two years with a weighted average of 85.3, and my core-sequence marks averaged 88 at intermediate level and 89 at final-year level. Every economics and econometrics subject I took there received an H1.
+
+In mathematics, I took Calculus~2 at the University of Melbourne (91). During three years of an accounting degree at Zhejiang Sci-Tech University, I took Advanced Mathematics, Linear Algebra, and Probability Theory and Mathematical Statistics. Econometrics~3 (an Honours subject, 88) covered asymptotic theory, maximum likelihood, classical testing and GMM.
+
+Since July 2026, I have taught tutorials in Intermediate Macroeconomics.
+
+\heading{Goals and fit}
+After the PhD, I would like to research how economies adjust to AI, either in academia or at a policy institution. At Cornell, Philipp Kircher's work on job search and hiring, and on the impact of technological change on the workforce, is closely related to the hiring margin at the centre of my proposal, and Julieta Caunedo's measures of occupations' exposure to capital-embodied technical change (Caunedo, Jaume and Keller, 2023) offer a good way of thinking about how I might go beyond the exposure measures I used in my thesis.
+\else
 \ifshortsop
 \headingsfalse
 My central question is this: if AI becomes able to do most of the work people do, how would an economy built on labour income keep working? Acemoglu (2025) estimates that AI will raise total factor productivity by no more than 0.66 per cent over a decade, while Korinek and Suh (2024) show that wages could keep rising or collapse depending on how fast automation advances. I focus on how AI shifts labour demand across occupations and age groups, and how policy should respond when the pace of change is uncertain.
@@ -110,4 +136,5 @@ After the PhD, I want to study how economies adapt to AI, in academia or at a po
 \fit
 \fi
 
+\fi
 \end{document}
