@@ -19,7 +19,7 @@
 \setlength{\parskip}{0.8em}
 \setlength{\parindent}{0pt}
 \pagestyle{empty}
-\hyphenation{Makridis Pandalai Brynjolfsson Chandar Lichtinger Hosseini Kabatek Veldkamp Stiglitz Korinek Acemoglu Caunedo Schmieder Wachter Heining Kotlikoff Turnovsky Greaney Ghironi}
+\hyphenation{Makridis Pandalai Brynjolfsson Chandar Lichtinger Hosseini Kabatek Veldkamp Stiglitz Korinek Acemoglu Caunedo Schmieder Wachter Heining Kotlikoff Turnovsky Greaney Ghironi Eggertsson Perri}
 
 \providecommand{\school}{bu} % <-- CHANGE THIS LINE PER SCHOOL
 % BU version is longer (it also accounts for the 2023 gap), so it gets slightly tighter paragraph spacing
@@ -46,7 +46,7 @@
     At Georgetown, Toshihiko Mukoyama's research on how automation reallocates workers across occupations is closely related to the occupational-choice model at the centre of my proposal, and Mark Huggett's work on the sources of lifetime inequality would guide how I measure the lifetime losses of entering cohorts.%
   }{}%
   \ifdefstring{\school}{brown}{%
-    At Brown, Fabrizio Perri's research on how inequality across households interacts with aggregate outcomes speaks directly to the longer-run question of how the gains from AI should be shared.%
+    At Brown, Fabrizio Perri's research on how inequality across households interacts with aggregate outcomes speaks directly to the longer-run question of how the gains from AI should be shared, and Gauti Eggertsson's work linking the fall in labour's share of income to rising market power and pure profits bears on how AI might change the division of income between labour and capital.%
   }{}%
   \ifdefstring{\school}{uw}{%
     At the University of Washington, Fabio Ghironi's research on adjustment to structural change in models with labour-market frictions, and Stephen Turnovsky's work on growth, progressive taxation and inequality, speak to the transition and redistribution questions I want to study.%
@@ -71,7 +71,7 @@
 \begin{document}
 
 \begin{center}
-{\large\textbf{\ifdefstring{\school}{bu}{Personal Statement}{Statement of Purpose}}}\\[0.3em]
+{\large\textbf{\ifboolexpr{test {\ifdefstring{\school}{bu}} or test {\ifdefstring{\school}{brown}}}{Personal Statement}{Statement of Purpose}}}\\[0.3em]
 Ruifeng (Charles) Yi \quad\textbar\quad PhD in Economics\ifdefstring{\school}{general}{}{, \program}
 \end{center}
 
